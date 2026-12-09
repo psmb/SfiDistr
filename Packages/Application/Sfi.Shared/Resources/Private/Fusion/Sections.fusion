@@ -38,16 +38,16 @@ prototype(Sfi.Shared:SectionsAbstractRenderer) < prototype(Neos.Fusion:Template)
 prototype(Sfi.Shared:SectionsTabRenderer) < prototype(Sfi.Shared:SectionsAbstractRenderer) {
 	sectionName = 'tab'
 	tab = Neos.Neos:ContentCase {
-		@override.section = 'tab'
+		@context.section = 'tab'
 	}
 }
 prototype(Sfi.Shared:SectionsPanelRenderer) < prototype(Sfi.Shared:SectionsAbstractRenderer) {
 	sectionName = 'panel'
 	accordion = Neos.Neos:ContentCase {
-		@override.section = 'accordion'
+		@context.section = 'accordion'
 	}
 	panel = Neos.Neos:ContentCase {
-		@override.section = 'panel'
+		@context.section = 'panel'
 	}
 }
 
