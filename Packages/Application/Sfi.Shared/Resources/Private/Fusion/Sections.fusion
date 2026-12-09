@@ -68,7 +68,6 @@ prototype(Sfi.Shared:SectionWithImage) {
 
 	sectionName = ${section}
 	node = ${q(node).get(0)}
-	@override.theNode = ${this.node}
 
 	imageMaximumWidth = ${q(node).property('sectionVariant') == 'SectionWithImageVariant2' ? 200 : 120}
 	imageMaximumHeight = ${q(node).property('sectionVariant') == 'SectionWithImageVariant2' ? 200 : 120}
@@ -76,10 +75,8 @@ prototype(Sfi.Shared:SectionWithImage) {
 	accordionImageMaximumWidth = 150
 	accordionImageMaximumHeight = 150
 
-	title = ${String.stripTags(q(theNode).children('headline').property('title'))}
-	subTitle = ${q(theNode).children('headline').property('subTitle')}
+	title = ${String.stripTags(q(node).children('headline').property('title'))}
+	subTitle = ${q(node).children('headline').property('subTitle')}
 
-	content = Sfi.Shared:TextWithImage {
-		@override.node = ${q(theNode).get(0)}
-	}
+	content = Sfi.Shared:TextWithImage
 }

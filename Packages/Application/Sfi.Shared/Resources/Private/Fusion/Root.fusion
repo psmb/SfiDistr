@@ -3,13 +3,13 @@ include: **/*.fusion
 prototype(Sfi.Shared:TextWithImage) {
 	attributes.class = ${'TextWithImage ' + node.properties.variant}
 	headline = Neos.NodeTypes:Headline {
-		@override.node = ${q(node).children('headline').get(0)}
+		@context.node = ${q(node).children('headline').get(0)}
 	}
 	text = Neos.NodeTypes:Text {
-		@override.node = ${q(node).children('text').get(0)}
+		@context.node = ${q(node).children('text').get(0)}
 	}
 	image = Neos.NodeTypes:Image {
-		@override.node = ${q(node).children('image').get(0)}
+		@context.node = ${q(node).children('image').get(0)}
 	}
 	prototype(Neos.NodeTypes:Image) {
 		maximumWidth = 600
@@ -85,7 +85,7 @@ prototype(Sfi.Shared:Well) < prototype(Sfi.Shared:Group) {
 
 
 prototype(Sfi.Shared:ListByReferences) < prototype(Neos.Fusion:Tag) {
-	@override.itemRendererType = ${q(node).property('itemRenderer')}
+	@context.itemRendererType = ${q(node).property('itemRenderer')}
 	content = Neos.Fusion:Loop {
 		items = ${q(node).property('references')}
 		itemRenderer = Sfi.Shared:ContentCaseShort {

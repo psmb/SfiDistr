@@ -1,9 +1,9 @@
 prototype(Sfi.News:RssList) < prototype(Neos.Fusion:Template) {
 	templatePath = 'resource://Sfi.News/Private/Templates/RssList.html'
-	@override.collection = ${q(site).children('sfi-today').find('[instanceof Sfi.News:News]').get()}
-	@override.collection.@process.sort = ${q(value).sort('date', 'DESC').get()}
-	@override.collection.@process.yandexOnly = ${q(value).count() > 0 ? q(value).filter('[yandex = TRUE]').get() : value}
-	@override.collection.@process.filterByDate = ${q(value).count() > 0 ? q(value).filterByDate('date', Date.subtract(Date.now(), 'P7D')).get() : value}
+	@context.collection = ${q(site).children('sfi-today').find('[instanceof Sfi.News:News]').get()}
+	@context.collection.@process.sort = ${q(value).sort('date', 'DESC').get()}
+	@context.collection.@process.yandexOnly = ${q(value).count() > 0 ? q(value).filter('[yandex = TRUE]').get() : value}
+	@context.collection.@process.filterByDate = ${q(value).count() > 0 ? q(value).filterByDate('date', Date.subtract(Date.now(), 'P7D')).get() : value}
 
 	childItems = Neos.Fusion:Loop {
 		items = ${collection}
@@ -31,7 +31,7 @@ prototype(Sfi.News:RssItem) < prototype(Neos.Fusion:Template) {
 	author = ${String.stripTags(q(node).property('author'))}
 	date = ${q(node).property('date')}
 	teaser = ${String.stripTags(q(node).property('teaser'))}
-	@override.main = Neos.Neos:ContentCollection {
+	@context.main = Neos.Neos:ContentCollection {
 		nodePath = 'main'
 	}
 	# TODO fix
