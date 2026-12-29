@@ -1,0 +1,8 @@
+{namespace neos=Neos\Neos\ViewHelpers}
+<tr>
+    <neos:contentElement.wrap>
+        <td>{title}<br /><a class="Link" style="position:relative;z-index:10" href="{programUri}">Открыть программу</a></td>
+        <td>{specialityName -> f:format.raw()}</td>
+        <td>{eduProf -> f:format.raw()}</td>
+    </neos:contentElement.wrap>
+</tr>

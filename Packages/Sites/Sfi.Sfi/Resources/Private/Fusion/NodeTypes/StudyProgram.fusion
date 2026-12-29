@@ -212,13 +212,10 @@ prototype(Sfi.Sfi:StudyProgramShort) < prototype(Neos.Fusion:Template) {
 	specialityId = ${q(node).property('specialityId')}
 }
 
-prototype(Sfi.Sfi:StudyProgramShortFormal) < prototype(Neos.Fusion:Template) {
-	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/StudyProgramShortFormal.html'
+prototype(Sfi.Sfi:FormalProgramFields) < prototype(Neos.Fusion:Template) {
 	node = ${node}
 	title = ${q(node).property('specialityId') ? (q(node).parent().parent().property('title') + ' – ' + String.stripTags(q(node).property('title'))) : (q(node).parent().parent().property('title') + ' «' + String.stripTags(q(node).property('title')) + '»')}
 	level = ${q(node).property('specialityId') ? ('высшее образование – ' + q(node).parent().parent().property('title')) : ((String.stripTags(q(node).property('title')) == 'Основы языка изобразительного искусства' || String.stripTags(q(node).property('title')) == 'Основы православия' || String.stripTags(q(node).property('title')) == 'Введение в православное богословие' ? 'Дополнительная общеобразовательная общеразвивающая программа.' : 'Дополнительное профессиональное образование.' ) + ' Данный вид образования не сопровождается повышением уровня образования (п. 14 ст. 2 Федерального закона от 29.12.2012 N 273-ФЗ «Об образовании в Российской Федерации»')}
-	division = ${q(node).parent().property('title')}
-	duration = ${q(node).property('duration')}
 	isMain = ${q(node).property('specialityId') ? true : false}
 	specialityId = ${q(node).property('specialityId') || 'Не предусмотрен'}
 	specialityName = Neos.Fusion:Tag {
@@ -235,104 +232,129 @@ prototype(Sfi.Sfi:StudyProgramShortFormal) < prototype(Neos.Fusion:Template) {
 		}
 		@process.contentElementWrapping = Neos.Neos:ContentElementWrapping
 	}
-	accreditationDate = ${q(node).property('accreditationDate')}
-	noLink = ${q(node).property('noLink')}
+	@process.contentElementWrapping = Neos.Neos:ContentElementWrapping
+}
+
+# Keep the two inline properties available on the source listing. The program
+# owns its document collections, which can be edited directly via the link.
+prototype(Sfi.Sfi:FormalProgramEditor) < prototype(Sfi.Sfi:FormalProgramFields) {
+	templatePath = 'resource://Sfi.Sfi/Private/Fusion/NodeTypes/FormalProgramEditor.html'
+	programUri = Neos.Neos:NodeUri {
+		node = ${node}
+	}
+}
+
+prototype(Sfi.Sfi:StudyProgramShortFormal) < prototype(Sfi.Sfi:FormalProgramFields) {
+	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/StudyProgramShortFormal.html'
+
+	# Fluid only includes a row when its study plan exists. Skip the other
+	# collections before Fusion eagerly evaluates the template variables.
+	@context.hasO = ${q(node).children('assetsPlanO').children().count() > 0}
+	@context.hasOZ = ${q(node).children('assetsPlanOZ').children().count() > 0}
+	@context.hasZ = ${q(node).children('assetsPlanZ').children().count() > 0}
+	isO = ${hasO}
+	isOZ = ${hasOZ}
+	isZ = ${hasZ}
+	rowCount = ${(hasO ? 1 : 0) + (hasOZ ? 1 : 0) + (hasZ ? 1 : 0)}
 
 	assetDescriptionsO = Neos.Neos:ContentCollection {
 		nodePath = 'assetDescriptionsO'
+		@if.hasPlan = ${hasO}
 	}
 	assetDescriptionsOZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetDescriptionsOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	assetDescriptionsZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetDescriptionsZ'
+		@if.hasPlan = ${hasZ}
 	}
 
 	assetRpdO = Neos.Neos:ContentCollection {
 		nodePath = 'assetRpdO'
+		@if.hasPlan = ${hasO}
 	}
 	assetRpdOZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetRpdOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	assetRpdZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetRpdZ'
+		@if.hasPlan = ${hasZ}
 	}
 
 	assetsPlanO = Neos.Neos:ContentCollection {
 		nodePath = 'assetsPlanO'
+		@if.hasPlan = ${hasO}
 	}
-	isO = ${q(node).children('assetsPlanO').children().count() > 0 || documentNode.context.inBackend}
-	isOZ = ${q(node).children('assetsPlanOZ').children().count() > 0 || documentNode.context.inBackend}
-	isZ = ${q(node).children('assetsPlanZ').children().count() > 0 || documentNode.context.inBackend}
-	rowCount = ${(this.isO ? 1 : 0) + (this.isOZ ? 1 : 0) + (this.isZ ? 1 : 0)}
 	assetsPlanOZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetsPlanOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	assetsPlanZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetsPlanZ'
+		@if.hasPlan = ${hasZ}
 	}
 	scheduleO = Neos.Neos:ContentCollection {
 		nodePath = 'scheduleO'
+		@if.hasPlan = ${hasO}
 	}
 	scheduleOZ = Neos.Neos:ContentCollection {
 		nodePath = 'scheduleOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	scheduleZ = Neos.Neos:ContentCollection {
 		nodePath = 'scheduleZ'
-	}
-	practice = Neos.Neos:ContentCollection {
-		nodePath = 'practice'
-	}
-	distantEduO = Neos.Neos:ContentCollection {
-		nodePath = 'distantEduO'
-	}
-	distantEduOZ = Neos.Neos:ContentCollection {
-		nodePath = 'distantEduOZ'
-	}
-	distantEduZ = Neos.Neos:ContentCollection {
-		nodePath = 'distantEduZ'
-	}
-	assetAccreditation = Sfi.Sfi:StudyProgramAsset {
-		title = 'Свидетельство о государственной аккредитации'
-		@context.node = ${q(node).children('assetAccreditation').get(0)}
+		@if.hasPlan = ${hasZ}
 	}
 	assetsPracticeAnnotationsO = Neos.Neos:ContentCollection {
 		nodePath = 'assetsPracticeAnnotationsO'
+		@if.hasPlan = ${hasO}
 	}
 	assetsPracticeAnnotationsOZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetsPracticeAnnotationsOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	assetsPracticeAnnotationsZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetsPracticeAnnotationsZ'
+		@if.hasPlan = ${hasZ}
 	}
 	assetsMethodicalO = Neos.Neos:ContentCollection {
 		nodePath = 'assetsMethodicalO'
+		@if.hasPlan = ${hasO}
 	}
 	assetsMethodicalOZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetsMethodicalOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	assetsMethodicalZ = Neos.Neos:ContentCollection {
 		nodePath = 'assetsMethodicalZ'
+		@if.hasPlan = ${hasZ}
 	}
 	fosO = Neos.Neos:ContentCollection {
 		nodePath = 'fosO'
+		@if.hasPlan = ${hasO}
 	}
 	fosOZ = Neos.Neos:ContentCollection {
 		nodePath = 'fosOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	fosZ = Neos.Neos:ContentCollection {
 		nodePath = 'fosZ'
+		@if.hasPlan = ${hasZ}
 	}
 	upbringingO = Neos.Neos:ContentCollection {
 		nodePath = 'upbringingO'
+		@if.hasPlan = ${hasO}
 	}
 	upbringingOZ = Neos.Neos:ContentCollection {
 		nodePath = 'upbringingOZ'
+		@if.hasPlan = ${hasOZ}
 	}
 	upbringingZ = Neos.Neos:ContentCollection {
 		nodePath = 'upbringingZ'
+		@if.hasPlan = ${hasZ}
 	}
-	@process.contentElementWrapping = Neos.Neos:ContentElementWrapping
 }
 
 prototype(Sfi.Sfi:StudyProgramsListingAbstract) < prototype(Sfi.Shared:Sections) {
@@ -367,15 +389,29 @@ prototype(Sfi.Sfi:StudyProgramsListing) < prototype(Sfi.Sfi:StudyProgramsListing
 }
 
 prototype(Sfi.Sfi:StudyProgramsListingFormal) {
-	templatePath = 'resource://Sfi.Sfi/Private/Fusion/NodeTypes/StudyProgramsListingFormal.html'
+	@context.editPrograms = ${documentNode.context.inBackend && documentNode.context.currentRenderingMode.edit}
+	templatePath = ${editPrograms ? 'resource://Sfi.Sfi/Private/Fusion/NodeTypes/FormalProgramListEditor.html' : 'resource://Sfi.Sfi/Private/Fusion/NodeTypes/StudyProgramsListingFormal.html'}
+	# Reuse one vocabulary for the hundreds of text nodes in this table.
+	@context.programTerms = ${documentNode.context.workspaceName == 'live' ? q(site).find('[instanceof Psmb.Term:TermMixin]').filter('[replaceVariants][replaceVariants != ""]').get() : []}
+	prototype(Psmb.Term:ReplaceTerms).terms = ${programTerms}
 	collection = Neos.Fusion:Loop {
 		items = ${q(node).property('references')}
 		itemName = 'node'
-		itemRenderer = Sfi.Sfi:StudyProgramShortFormal
+		itemRenderer = Neos.Fusion:Case {
+			edit {
+				condition = ${editPrograms}
+				renderer = Sfi.Sfi:FormalProgramEditor
+			}
+			default {
+				condition = true
+				renderer = Sfi.Sfi:StudyProgramShortFormal
+			}
+		}
 	}
 	@cache {
 		mode = 'cached'
 		entryIdentifier {
+			editPrograms = ${editPrograms}
 			node = ${node}
 		}
 		entryTags {

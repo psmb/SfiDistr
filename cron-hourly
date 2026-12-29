@@ -1,12 +1,16 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/local/bin/php
+<?php
+declare(strict_types=1);
 
-target=/data/www-provisioned/Web/sveden/education.html
-mkdir -p "$(dirname "$target")"
-temporary_file=$(mktemp "${target}.XXXXXX")
-trap 'rm -f "$temporary_file"' EXIT
+require __DIR__ . '/Build/EducationSnapshot.php';
 
-curl --fail --silent --show-error --max-time 600 --retry 3 \
-    --output "$temporary_file" http://127.0.0.1/about/sveden/education.html
-chmod 644 "$temporary_file"
-mv -f "$temporary_file" "$target"
+(new EducationSnapshot(__DIR__))->refresh(static function (): array {
+    $request = curl_init('http://127.0.0.1/about/sveden/education.html');
+    curl_setopt_array($request, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 600,
+    ]);
+    $html = curl_exec($request);
+    return [curl_getinfo($request, CURLINFO_RESPONSE_CODE), $html];
+});

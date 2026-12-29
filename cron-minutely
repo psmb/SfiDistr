@@ -1,3 +1,10 @@
 #!/usr/bin/env bash
 
 # cd /data/www && FLOW_CONTEXT=Production ./flow mailer:sendstuff
+
+# Coalesce publishes. The hourly refresh also covers scheduled visibility and
+# dependencies outside the disclosure and program trees.
+cd /data/www || exit 1
+if [[ -f Data/Persistent/education.pending || -f Data/Persistent/education.running || ! -s Web/sveden/education.html ]]; then
+    exec ./cron-hourly
+fi

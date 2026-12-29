@@ -18,6 +18,20 @@ class Package extends BasePackage
     public function boot(Bootstrap $bootstrap)
     {
         $dispatcher = $bootstrap->getSignalSlotDispatcher();
+        // Best effort only. A missing marker must never prevent an editor
+        // from publishing. The hourly refresh also runs without one.
+        $dispatcher->connect(Workspace::class, 'afterNodePublishing', static function ($node, $targetWorkspace) {
+            try {
+                if ($targetWorkspace->getName() === 'live'
+                    && preg_match('~^/sites/sfi/(?:study|about/svedeniya-ob-sfi)(?:/|$)~', $node->getPath())) {
+                    if (!@touch(FLOW_PATH_DATA . 'Persistent/education.pending')) {
+                        error_log('Unable to queue the education refresh');
+                    }
+                }
+            } catch (\Throwable $failure) {
+                error_log('Unable to queue the education refresh: ' . $failure->getMessage());
+            }
+        });
         $dispatcher->connect(Workspace::class, 'beforeNodePublishing', function ($node, $targetWorkspace) use ($bootstrap) {
           $bootstrap->getObjectManager()->get(PersistenceManagerInterface::class)->persistAll();
             if (
