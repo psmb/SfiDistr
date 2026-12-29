@@ -221,6 +221,5 @@ prototype(Sfi.News:Category) {
 
 	layout = ${configuration.layout}
 
-	sectionMenu = ${sectionMenu}
 	newsList = Sfi.News:Archive
 }

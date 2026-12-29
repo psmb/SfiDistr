@@ -1,3 +1,29 @@
+prototype(Sfi.Sfi:MainMenu) < prototype(Neos.Neos:Menu) {
+	items.@class = 'Sfi\\Sfi\\Fusion\\MainMenuItems'
+	items.expandedTitles = ${['Образовательные программы', 'Дополнительное образование']}
+	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/MainMenu.html'
+	partialRootPath = 'resource://Sfi.Sfi/Private/Partials'
+	itemClass = 'LinkState H4 lineHeight-single'
+	maximumLevels = 4
+}
+
+prototype(Sfi.Sfi:SecondaryMenu) < prototype(Neos.Neos:Menu) {
+	maximumLevels = 1
+	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SecondaryMenu.html'
+	itemCollection = ${q(site).children('links').children().get()}
+}
+
+prototype(Sfi.Sfi:SectionMenu) < prototype(Neos.Neos:Menu) {
+	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
+	entryLevel = 2
+	maximumLevels = 0
+}
+
+prototype(Sfi.Sfi:SiblingsMenu) < prototype(Neos.Neos:Menu) {
+	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
+	itemCollection = ${q(documentNode).parent().children('[instanceof Neos.Neos:Document]').get()}
+}
+
 #This is a default page object. It's being extended and never used directly.
 
 prototype(Sfi.Sfi:Stylesheets) < prototype(Neos.Fusion:Join) {
@@ -48,46 +74,27 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 		partialRootPath = 'resource://Sfi.Sfi/Private/Partials'
 		layoutRootPath = 'resource://Sfi.Sfi/Private/Layouts'
 
-		mainMenu = Neos.Neos:Menu {
-			templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/MainMenu.html'
-			partialRootPath = 'resource://Sfi.Sfi/Private/Partials'
-			itemClass = 'LinkState H4 lineHeight-single'
-			entryLevel = 1
-			maximumLevels = 4
-		}
+		mainMenu = Sfi.Sfi:MainMenu
 
 		lang = ${Array.first(node.context.dimensions.language)}
 		@context.altLang = ${this.lang == 'ru' ? 'en' : 'ru'}
 
 		languageMenu = Sfi.Sfi:LanguageMenu
 		@context.subMenuNode = ${q(site).find('#c030240e-7c32-40d8-aa84-586f1019966d').get(0)}
-		subMenu = Neos.Neos:Menu {
+		subMenu = Sfi.Sfi:MainMenu {
 			@if.isMain = ${q(node).is('[instanceof Sfi.Sfi:PageMain]') && subMenuNode ? true : false}
-			templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/MainMenu.html'
-			partialRootPath = 'resource://Sfi.Sfi/Private/Partials'
 			itemClass = 'ParagraphAlt lineHeight-single'
 			startingPoint = ${subMenuNode}
 			maximumLevels = 3
 		}
-		secondaryMenu = Neos.Neos:Menu {
-			templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SecondaryMenu.html'
-			itemCollection = ${q(site).children('links').children().get()}
-		}
+		secondaryMenu = Sfi.Sfi:SecondaryMenu
 		linkToMain = Neos.Neos:NodeUri {
 			node = ${site}
 			@process.fix = ${String.replace(value, '/.html', '/')}
 		}
-		@context.sectionMenu = Neos.Neos:Menu {
-			templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
-			entryLevel = 2
-			maximumLevels = 0
-		}
-		@context.siblingsMenu = Neos.Neos:Menu {
-			templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
-			itemCollection = ${q(documentNode).parent().children('[instanceof Neos.Neos:Document]').get()}
-		}
 
 		breadcrumbMenu = Neos.Neos:BreadcrumbMenu {
+			maximumLevels = 1
 			attributes.class = 'BreadcrumbMenu hide-for-small-only'
 			@if.isNotMain = ${q(node).is('[instanceof Sfi.Sfi:PageMain]') ? false : true}
 			@if.isNotNews = ${q(node).is('[instanceof Sfi.News:AbstractNews]') ? false : true}

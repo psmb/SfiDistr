@@ -7,7 +7,7 @@ prototype(Sfi.Sfi:PagePresentation) {
 	title = ${q(node).property('title')}
 	lead = ${q(node).property('lead')}
 
-	sectionMenu = ${sectionMenu}
+	sectionMenu = Sfi.Sfi:SectionMenu
 	main = Neos.Neos:ContentCollection {
 		nodePath = 'main'
 	}

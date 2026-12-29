@@ -3,7 +3,7 @@ prototype(Sfi.Sfi:PageSubSection) {
 	layoutRootPath = 'resource://Sfi.Sfi/Private/Layouts'
 	node = ${node}
 
-	sectionMenu = ${sectionMenu}
+	sectionMenu = Sfi.Sfi:SectionMenu
 
 	subSectionMenu = Neos.Neos:Menu {
 		templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SubSectionMenu.html'

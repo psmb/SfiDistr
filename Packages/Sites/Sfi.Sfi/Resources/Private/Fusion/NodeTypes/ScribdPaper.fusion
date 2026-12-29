@@ -1,6 +1,6 @@
 prototype(Sfi.Sfi:ScribdPaper) {
 	layoutRootPath = 'resource://Sfi.Sfi/Private/Layouts'
-	sectionMenu = ${siblingsMenu}
+	sectionMenu = Sfi.Sfi:SiblingsMenu
 	@process.contentElementWrapping = Neos.Neos:ContentElementWrapping
 }
 
