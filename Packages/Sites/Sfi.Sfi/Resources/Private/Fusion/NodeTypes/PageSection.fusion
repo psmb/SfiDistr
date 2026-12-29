@@ -3,7 +3,7 @@ prototype(Sfi.Sfi:PageSection) {
 	layoutRootPath = 'resource://Sfi.Sfi/Private/Layouts'
 	node = ${node}
 
-	sectionMenu = ${sectionMenu}
+	sectionMenu = Sfi.Sfi:SectionMenu
 	main = Neos.Neos:ContentCollection {
 		nodePath = 'main'
 	}

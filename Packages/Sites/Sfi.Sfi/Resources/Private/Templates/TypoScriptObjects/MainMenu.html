@@ -16,9 +16,7 @@
                 </div>
             </div>
             <f:if condition="{item.subItems}">
-                <f:if
-                    condition="{item.node.properties.title} == 'Образовательные программы' || {item.node.properties.title} == 'Дополнительное образование'"
-                >
+                <f:if condition="{item.expanded}">
                     <f:then>
                         <div
                             class="MainMenu-SubItems MainMenu-SubItems--nested"
