@@ -1,7 +1,9 @@
 <?php
 namespace Sfi\Sfi\Helper;
 
+use Neos\ContentRepository\Domain\Model\NodeInterface;
 use Neos\Flow\Annotations as Flow;
+use Sfi\Sfi\Fusion\MainMenuItems;
 use Neos\Eel\ProtectedContextAwareInterface;
 
 class SfiHelper implements ProtectedContextAwareInterface
@@ -49,6 +51,28 @@ class SfiHelper implements ProtectedContextAwareInterface
             return strcasecmp($lastNameA, $lastNameB);
         });
         return $nodes;
+    }
+
+    /** Descendants below the last visible level share the same active menu trail. */
+    public function mainMenuKey(NodeInterface $site, NodeInterface $document, array $expandedTitles): string
+    {
+        $key = $document->getContextPath();
+        $depth = $site->getDepth() + MainMenuItems::COLLAPSED_LEVELS;
+        if ($document->getDepth() <= $depth || $document->getContext()->getWorkspaceName() !== 'live') {
+            return $key;
+        }
+
+        $branch = $document->getParent();
+        while ($branch && $branch->getDepth() > $depth) {
+            $branch = $branch->getParent();
+        }
+        $column = $branch?->getParent();
+        if (!$column || in_array($column->getProperty('title'), $expandedTitles, true)) {
+            return $key;
+        }
+
+        // The branch itself is current on its own page, but active on descendants.
+        return 'active:' . $branch->getContextPath();
     }
 
     /**

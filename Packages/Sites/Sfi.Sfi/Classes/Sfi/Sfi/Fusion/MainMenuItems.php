@@ -7,6 +7,8 @@ use Neos\Neos\Fusion\MenuItemsImplementation;
 /** Only the expanded columns in MainMenu.html display grandchildren. */
 class MainMenuItems extends MenuItemsImplementation
 {
+    public const COLLAPSED_LEVELS = 2;
+
     private bool $expanded = false;
 
     protected function buildMenuItemRecursive(NodeInterface $currentNode)
@@ -23,6 +25,6 @@ class MainMenuItems extends MenuItemsImplementation
 
     protected function isOnLastLevelOfMenu(NodeInterface $menuItemNode)
     {
-        return (!$this->expanded && $this->currentLevel >= 2) || parent::isOnLastLevelOfMenu($menuItemNode);
+        return (!$this->expanded && $this->currentLevel >= self::COLLAPSED_LEVELS) || parent::isOnLastLevelOfMenu($menuItemNode);
     }
 }

@@ -5,7 +5,8 @@ prototype(Sfi.Sfi:FluidMenu) < prototype(Neos.Neos:Menu) {
 
 prototype(Sfi.Sfi:MainMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	items.@class = 'Sfi\\Sfi\\Fusion\\MainMenuItems'
-	items.expandedTitles = ${['Образовательные программы', 'Дополнительное образование']}
+	@context.expandedTitles = ${['Образовательные программы', 'Дополнительное образование']}
+	items.expandedTitles = ${expandedTitles}
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/MainMenu.html'
 	partialRootPath = 'resource://Sfi.Sfi/Private/Partials'
 	itemClass = 'LinkState H4 lineHeight-single'
@@ -15,7 +16,9 @@ prototype(Sfi.Sfi:MainMenu) < prototype(Sfi.Sfi:FluidMenu) {
 prototype(Sfi.Sfi:SecondaryMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	maximumLevels = 1
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SecondaryMenu.html'
-	itemCollection = ${q(site).children('links').children().get()}
+	# This template renders links without any current or active state.
+	items.itemCollection = ${q(site).children('links').children().get()}
+	@cache.entryIdentifier.documentNode = ${site}
 }
 
 prototype(Sfi.Sfi:SectionMenu) < prototype(Sfi.Sfi:FluidMenu) {
@@ -43,7 +46,8 @@ prototype(Sfi.Sfi:Stylesheets) < prototype(Neos.Fusion:Join) {
 	}
 	@cache {
 		mode = 'cached'
-		entryIdentifier.a = 'a'
+		entryIdentifier.site = ${site}
+		entryTags.site = ${Neos.Caching.nodeTag(site)}
 	}
 }
 
@@ -68,7 +72,8 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 		}
 		javascripts.@cache {
 			mode = 'cached'
-			entryIdentifier.a = 'a'
+			entryIdentifier.site = ${site}
+			entryTags.site = ${Neos.Caching.nodeTag(site)}
 		}
 	}
 	htmlTag.attributes.lang = ${Array.first(node.context.dimensions.language)}
@@ -79,7 +84,9 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 		partialRootPath = 'resource://Sfi.Sfi/Private/Partials'
 		layoutRootPath = 'resource://Sfi.Sfi/Private/Layouts'
 
-		mainMenu = Sfi.Sfi:MainMenu
+		mainMenu = Sfi.Sfi:MainMenu {
+			@cache.entryIdentifier.documentNode = ${Sfi.mainMenuKey(site, documentNode, expandedTitles)}
+		}
 
 		lang = ${Array.first(node.context.dimensions.language)}
 		@context.altLang = ${this.lang == 'ru' ? 'en' : 'ru'}
@@ -129,7 +136,8 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 		}
 		javascripts.@cache {
 			mode = 'cached'
-			entryIdentifier.a = 'a'
+			entryIdentifier.site = ${site}
+			entryTags.site = ${Neos.Caching.nodeTag(site)}
 		}
 
 	}
