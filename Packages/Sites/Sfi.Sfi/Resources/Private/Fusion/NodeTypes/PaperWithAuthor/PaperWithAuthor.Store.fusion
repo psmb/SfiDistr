@@ -10,7 +10,7 @@ prototype(Sfi.Sfi:PaperWithAuthor.Store) < prototype(Neos.Fusion:Join) {
             entryIdentifier {
                 node = ${node}
             }
-            entryDiscriminator = ${request.arguments.currentPage}
+            entryDiscriminator = ${request.arguments.currentPage || 1}
             context {
                 1 = 'node'
                 2 = 'documentNode'

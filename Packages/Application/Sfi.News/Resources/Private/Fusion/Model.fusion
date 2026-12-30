@@ -75,7 +75,7 @@ prototype(Sfi.News:ThumbnailImageUri) < prototype(Neos.Fusion:Case) {
 		renderer = ${thumb}
 	}
 	default {
-		condition = ${true}
+		condition = ${thumb}
 		renderer = Neos.Neos:ImageUri {
 			asset = ${thumb}
 			allowCropping = true

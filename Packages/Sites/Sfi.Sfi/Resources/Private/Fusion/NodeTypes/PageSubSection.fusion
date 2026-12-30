@@ -5,7 +5,7 @@ prototype(Sfi.Sfi:PageSubSection) {
 
 	sectionMenu = Sfi.Sfi:SectionMenu
 
-	subSectionMenu = Neos.Neos:Menu {
+	subSectionMenu = Sfi.Sfi:FluidMenu {
 		templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SubSectionMenu.html'
 		entryLevel = 0
 		maximumLevels = 0
