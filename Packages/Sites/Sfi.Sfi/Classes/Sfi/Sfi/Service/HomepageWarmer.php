@@ -9,7 +9,7 @@ use Neos\Flow\Annotations as Flow;
 use RuntimeException;
 
 /**
- * Anonymous, one-level crawl of the public homepage through the local web server.
+ * Warm the public homepage, its direct links and the disclosure submenu.
  * @Flow\Proxy(false)
  */
 final class HomepageWarmer
@@ -33,7 +33,7 @@ final class HomepageWarmer
     }
 
     /** @return list<string> */
-    private static function links(string $html): array
+    private static function links(string $html, bool $disclosure = false): array
     {
         $dom = new DOMDocument();
         if ($html === '' || !@$dom->loadHTML($html, LIBXML_NONET)) {
@@ -41,10 +41,11 @@ final class HomepageWarmer
         }
         $xpath = new DOMXPath($dom);
         $paths = [];
-        foreach (['//header//a[@href]', '//a[@href]'] as $query) {
+        $queries = $disclosure ? ['//*[@id="SubSectionMenu"]//a[@href]'] : ['//header//a[@href]', '//a[@href]'];
+        foreach ($queries as $query) {
             foreach ($xpath->query($query) as $link) {
                 $path = self::path($link->getAttribute('href'));
-                if ($path !== null) {
+                if ($path !== null && (!$disclosure || preg_match('~^/(?:about/)?sveden/~', $path))) {
                     $paths[$path] = true;
                 }
             }
@@ -84,19 +85,25 @@ final class HomepageWarmer
             return 'Warmed homepage after news publication';
         }
 
-        $linked = count($paths);
         // Allow one internal redirect hop per page. Never follow off-site redirects.
-        $seen = array_fill_keys($paths, true);
+        $direct = $seen = array_fill_keys($paths, true);
         $errors = $failures = $ok = $redirects = 0;
         for ($i = 0; $i < count($paths); ++$i) {
             $path = $paths[$i];
-            [$status, , $redirect] = $fetch($path);
+            [$status, $body, $redirect] = $fetch($path);
             if ($status === 200) {
                 ++$ok;
+                if ($path === '/about/sveden/common.html') {
+                    // Only follow the official section menu, never crawl whole inner pages.
+                    $extra = array_values(array_diff(self::links($body, true), array_keys($seen)));
+                    array_splice($paths, $i + 1, 0, $extra);
+                    $direct += array_fill_keys($extra, true);
+                    $seen += $direct;
+                }
             } elseif ($status >= 300 && $status < 400) {
                 ++$redirects;
                 $target = self::path($redirect ?: '');
-                if ($i < $linked && $target && !isset($seen[$target])) {
+                if (isset($direct[$path]) && $target && !isset($seen[$target])) {
                     $seen[$target] = true;
                     $paths[] = $target;
                 }

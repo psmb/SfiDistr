@@ -106,6 +106,7 @@ prototype(Sfi.Sfi:PersonFormalListing) < prototype(Neos.Neos:ContentComponent) {
 		}
 		entryTags {
 			1 = ${Neos.Caching.nodeTypeTag('Sfi.Sfi:Person', node)}
+			employment = ${Neos.Caching.nodeTypeTag('Sfi.Sfi:PersonEmployment', node)}
 		}
 	}
 }

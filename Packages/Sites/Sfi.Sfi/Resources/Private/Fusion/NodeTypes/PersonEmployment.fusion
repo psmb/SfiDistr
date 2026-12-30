@@ -1,4 +1,5 @@
 prototype(Sfi.Sfi:PersonEmployment) < prototype(Neos.Neos:ContentComponent) {
+    @cache.maximumLifetime = ${Math.max(1, Date.add(Date.parse('00:00:00', 'H:i:s'), 'P1D').timestamp - Date.now().timestamp)}
     dateStart = ${node.properties.dateStart ? node.properties.dateStart : Date.now()}
     dateEnd = ${node.properties.dateEnd ? node.properties.dateEnd : Date.now()}
     dateInterval = ${Date.diff(this.dateEnd, this.dateStart)}

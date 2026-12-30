@@ -13,7 +13,7 @@ prototype(Sfi.News:RssList) < prototype(Neos.Fusion:Template) {
 	@cache {
 		mode = 'cached'
 		# Elements should be removed, once their age reaches 1W. Find out the time last element in collection has left to live
-		maximumLifetime = ${q(collection).last().property('date').timestamp - Date.subtract(Date.now(), 'P7D').timestamp}
+		maximumLifetime = ${q(collection).count() > 0 ? Math.max(1, q(collection).last().property('date').timestamp - Date.subtract(Date.now(), 'P7D').timestamp) : null}
 		entryIdentifier {
 			node = ${node}
 			editPreviewMode = ${editPreviewMode}

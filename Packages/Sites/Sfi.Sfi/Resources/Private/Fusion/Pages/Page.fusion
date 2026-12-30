@@ -161,6 +161,10 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 	}
 }
 
+# Request arguments can create an unbounded number of distinct cache entries.
+prototype(Neos.Neos:Page).@cache.maximumLifetime = ${request.pluginArguments.listable-paginate.currentPage || request.arguments.article ? 3600 : null}
+root.@cache.maximumLifetime = ${request.pluginArguments.listable-paginate.currentPage || request.arguments.article ? 3600 : null}
+
 #Needed for listable-paginate widget to work
 prototype(Neos.Neos:Page).@cache.entryIdentifier.pagination = ${request.pluginArguments.listable-paginate.currentPage}
 prototype(Neos.Neos:Page).@cache.entryIdentifier.article = ${request.arguments.article}

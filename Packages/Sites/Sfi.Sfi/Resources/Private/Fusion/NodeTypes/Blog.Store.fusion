@@ -12,6 +12,7 @@ prototype(Sfi.Sfi:Blog.Store) < prototype(Neos.Fusion:Join) {
                 node = ${node}
             }
             entryDiscriminator = ${request.arguments.currentPage || 1}
+            maximumLifetime = ${request.arguments.currentPage ? 3600 : null}
             context {
                 1 = 'node'
                 2 = 'documentNode'

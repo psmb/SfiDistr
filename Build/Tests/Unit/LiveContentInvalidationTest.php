@@ -7,6 +7,7 @@ use Neos\ContentRepository\Domain\Model\NodeType;
 use Neos\ContentRepository\Domain\Model\Workspace;
 use Neos\ContentRepository\Domain\Repository\NodeDataRepository;
 use Neos\Fusion\Core\Cache\ContentCache;
+use Neos\Neos\Fusion\Cache\ContentCacheFlusher;
 use PHPUnit\Framework\TestCase;
 use Sfi\Sfi\Helper\SfiHelper;
 use Sfi\Sfi\Service\LiveContentInvalidation;
@@ -18,6 +19,20 @@ final class LiveContentInvalidationTest extends TestCase
         $workspace = $this->createMock(Workspace::class);
         $workspace->method('getName')->willReturn($name);
         return $workspace;
+    }
+
+    public function testRemovalPublishedDirectlyThroughWorkspaceInvalidatesLiveNodeAndAncestors(): void
+    {
+        $live = $this->workspace('live');
+        $node = $this->createMock(NodeInterface::class);
+        $node->method('isRemoved')->willReturn(true);
+        $node->method('getNodeType')->willReturn($this->createMock(NodeType::class));
+        $flusher = $this->createMock(ContentCacheFlusher::class);
+        $flusher->expects(self::once())->method('registerNodeChange')->with($node, $live);
+        $service = new LiveContentInvalidation();
+        (new ReflectionProperty($service, 'flusher'))->setValue($service, $flusher);
+        $service->register($node, $this->workspace('user-test'));
+        $service->register($node, $live);
     }
 
     public function testDraftDoesNotInvalidateLiveAndRetaggingFlushesBothListsOnce(): void

@@ -55,8 +55,8 @@ prototype(Sfi.News:AnnouncementsList) < prototype(Flowpack.Listable:List) {
 	}
 	@cache {
 		mode = 'cached'
-		# First element in collection is the one, that expires soonest (see sortAgain)
-		maximumLifetime = ${q(collection).first().property('date').timestamp - Date.now().timestamp}
+		# Match the two-hour grace period in filterByDate, even for an event already in progress.
+		maximumLifetime = ${Math.max(1, q(collection).first().property('date').timestamp - Date.subtract(Date.now(), 'PT2H').timestamp)}
 		entryIdentifier {
 			node = ${node}
 			editPreviewMode = ${editPreviewMode}

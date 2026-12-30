@@ -2,6 +2,8 @@ Neos_Fusion_Content:
   backend: Neos\Cache\Backend\RedisBackend
   backendOptions:
     hostname: redis
+    # Invalidate rendered content by tag. Routing and sessions keep their own lifetimes.
+    defaultLifetime: 0
 Flow_Mvc_Routing_Resolve:
   backend: Neos\Cache\Backend\RedisBackend
   backendOptions:
