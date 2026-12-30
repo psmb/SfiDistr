@@ -24,7 +24,14 @@ class HomepageCommandController extends CommandController
         $cache = $this->cacheManager->getCache('Neos_Fusion_Content');
         // Untagged so ordinary publishing does not trigger a site-wide pass.
         $key = 'Sfi_HomepageWarmRevision';
+        // The cron lock serializes consumers. Consume before fetching so a
+        // publication during the request queues another pass.
+        $pending = FLOW_PATH_DATA . 'Persistent/homepage.pending';
+        $newsPublished = is_file($pending) && unlink($pending);
         if ($cache->get($key) === $revision) {
+            if ($newsPublished) {
+                $this->outputLine(HomepageWarmer::run(homepageOnly: true));
+            }
             return;
         }
 

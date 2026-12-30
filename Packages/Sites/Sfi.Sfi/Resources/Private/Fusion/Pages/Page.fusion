@@ -1,6 +1,13 @@
 # These templates generate links with neos:link.node and never use item.uri.
 prototype(Sfi.Sfi:FluidMenu) < prototype(Neos.Neos:Menu) {
 	items.itemUriRenderer = ''
+	items.@class = 'Sfi\\Sfi\\Fusion\\MenuItems'
+	# MenuItems records each visited child collection and its members.
+	# Keep the standard broad dependency in every editorial workspace.
+	@cache.entryTags {
+		1 = ${documentNode.context.workspaceName == 'live' && !documentNode.context.inBackend ? 'SfiLiveCollections' : Neos.Caching.nodeTypeTag('Neos.Neos:Document', documentNode)}
+		site = ${Neos.Caching.nodeTag(site)}
+	}
 }
 
 prototype(Sfi.Sfi:MainMenu) < prototype(Sfi.Sfi:FluidMenu) {
@@ -19,16 +26,21 @@ prototype(Sfi.Sfi:SecondaryMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	# This template renders links without any current or active state.
 	items.itemCollection = ${q(site).children('links').children().get()}
 	@cache.entryIdentifier.documentNode = ${site}
+	@cache.entryTags.links = ${Neos.Caching.descendantOfTag(q(site).children('links').get())}
+	@cache.entryTags.columns = ${Sfi.childrenTag(site)}
 }
 
 prototype(Sfi.Sfi:SectionMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
+	@cache.entryTags.path = ${Neos.Caching.nodeTag(q(documentNode).parents().get())}
 	entryLevel = 2
 	maximumLevels = 0
 }
 
 prototype(Sfi.Sfi:SiblingsMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
+	@cache.entryTags.path = ${Neos.Caching.nodeTag(q(documentNode).parents().get())}
+	@cache.entryTags.siblings = ${Sfi.childrenTag(documentNode.parent)}
 	itemCollection = ${q(documentNode).parent().children('[instanceof Neos.Neos:Document]').get()}
 }
 
@@ -96,6 +108,8 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 		subMenu = Sfi.Sfi:MainMenu {
 			@if.isMain = ${q(node).is('[instanceof Sfi.Sfi:PageMain]') && subMenuNode ? true : false}
 			itemClass = 'ParagraphAlt lineHeight-single'
+			@cache.entryTags.root = ${Neos.Caching.nodeTagForIdentifier('c030240e-7c32-40d8-aa84-586f1019966d', site)}
+			@cache.entryTags.path = ${subMenuNode ? Neos.Caching.nodeTag(q(subMenuNode).parents().get()) : []}
 			startingPoint = ${subMenuNode}
 			maximumLevels = 3
 		}
@@ -109,6 +123,10 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 			maximumLevels = 1
 			# Neos adds the current document with a separate menu. Its children are never displayed.
 			items.@process.addCurrent.currentItem.maximumLevels = 1
+			@cache.entryTags {
+				1 = ${documentNode.context.workspaceName == 'live' && !documentNode.context.inBackend ? Neos.Caching.nodeTag(documentNode) : Neos.Caching.nodeTypeTag('Neos.Neos:Document', documentNode)}
+				path = ${Neos.Caching.nodeTag(q(documentNode).parents().get())}
+			}
 			attributes.class = 'BreadcrumbMenu hide-for-small-only'
 			@if.isNotMain = ${q(node).is('[instanceof Sfi.Sfi:PageMain]') ? false : true}
 			@if.isNotNews = ${q(node).is('[instanceof Sfi.News:AbstractNews]') ? false : true}

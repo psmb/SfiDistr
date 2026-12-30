@@ -72,12 +72,16 @@ final class HomepageWarmer
         return [$status, $body, $redirect];
     }
 
-    public static function run(?callable $fetch = null): string
+    public static function run(?callable $fetch = null, bool $homepageOnly = false): string
     {
         $fetch ??= self::fetch(...);
         [$status, $home] = $fetch('/');
         if ($status !== 200 || !($paths = self::links($home))) {
             throw new RuntimeException("Cannot read homepage links (HTTP $status)");
+        }
+
+        if ($homepageOnly) {
+            return 'Warmed homepage after news publication';
         }
 
         $linked = count($paths);

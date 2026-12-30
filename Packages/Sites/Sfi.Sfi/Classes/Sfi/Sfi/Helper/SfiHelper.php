@@ -3,8 +3,9 @@ namespace Sfi\Sfi\Helper;
 
 use Neos\ContentRepository\Domain\Model\NodeInterface;
 use Neos\Flow\Annotations as Flow;
-use Sfi\Sfi\Fusion\MainMenuItems;
 use Neos\Eel\ProtectedContextAwareInterface;
+use Sfi\Sfi\Fusion\MainMenuItems;
+use Sfi\Sfi\Service\LiveContentInvalidation;
 
 class SfiHelper implements ProtectedContextAwareInterface
 {
@@ -51,6 +52,11 @@ class SfiHelper implements ProtectedContextAwareInterface
             return strcasecmp($lastNameA, $lastNameB);
         });
         return $nodes;
+    }
+
+    public function childrenTag(?NodeInterface $parent): string
+    {
+        return $parent ? LiveContentInvalidation::childrenTag($parent->getPath()) : '';
     }
 
     /** Descendants below the last visible level share the same active menu trail. */

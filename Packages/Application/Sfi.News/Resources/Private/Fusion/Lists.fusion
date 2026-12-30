@@ -172,7 +172,8 @@ prototype(Sfi.News:ListByTag) < prototype(Flowpack.Listable:List) {
 			3 = 'site'
 		}
 		entryTags {
-			1 = ${Neos.Caching.nodeTypeTag('Sfi.News:AbstractNews', node)}
+			1 = ${node.context.workspaceName == 'live' && !node.context.inBackend ? 'SfiLiveNews' : Neos.Caching.nodeTypeTag('Sfi.News:AbstractNews', node)}
+			incoming = ${'SfiNewsTag_' + (q(node).property('tag').identifier || documentNode.identifier)}
 			2 = ${Neos.Caching.nodeTag(node)}
 			3 = ${Neos.Caching.nodeTag(documentNode)}
 			4 = ${Neos.Caching.nodeTag(q(node).property('tag'))}

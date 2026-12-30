@@ -2,10 +2,9 @@
 namespace Sfi\Sfi\Fusion;
 
 use Neos\ContentRepository\Domain\Model\NodeInterface;
-use Neos\Neos\Fusion\MenuItemsImplementation;
 
 /** Only the expanded columns in MainMenu.html display grandchildren. */
-class MainMenuItems extends MenuItemsImplementation
+class MainMenuItems extends MenuItems
 {
     public const COLLAPSED_LEVELS = 2;
 
