@@ -413,7 +413,11 @@ prototype(Sfi.Sfi:StudyProgramsListingFormal) {
 		}
 		entryTags {
 			1 = ${Neos.Caching.nodeTag(node)}
-			3 = ${Neos.Caching.descendantOfTag(site)}
+			# Include newly visible programs, their document collections and the
+			# ancestors supplying the level names. Editing keeps the full dependency.
+			2 = ${Neos.Caching.nodeTypeTag('Sfi.Sfi:StudyProgram', node)}
+			3 = ${documentNode.context.inBackend ? Neos.Caching.descendantOfTag(site) : Neos.Caching.descendantOfTag(q(node).property('references'))}
+			4 = ${q(node).property('references') ? Neos.Caching.nodeTag(q(q(node).property('references')).parents().get()) : []}
 		}
 	}
 }

@@ -14,7 +14,8 @@ prototype(Sfi.Sfi:AlmanacAbstractPage) < prototype(Neos.Neos:Page) {
 		}
 		javascripts.@cache {
 			mode = 'cached'
-			entryIdentifier.a = 'a'
+			entryIdentifier.site = ${site}
+			entryTags.site = ${Neos.Caching.nodeTag(site)}
 		}
 		opengraphImage = Sfi.Sfi:OpenGraphImage
 	}
@@ -34,7 +35,8 @@ prototype(Sfi.Sfi:AlmanacAbstractPage) < prototype(Neos.Neos:Page) {
 		}
 		javascripts.@cache {
 			mode = 'cached'
-			entryIdentifier.a = 'a'
+			entryIdentifier.site = ${site}
+			entryTags.site = ${Neos.Caching.nodeTag(site)}
 		}
 	}
 }

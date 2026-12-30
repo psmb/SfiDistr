@@ -112,10 +112,14 @@ prototype(Sfi.Sfi:TagsOverview) < prototype(Neos.Fusion:Component) {
     </div>
 
   `
-  @cached {
+  @cache {
     mode = 'cached'
-    entryIdentifier {
-      site = ${site}
+    entryIdentifier.site = ${site}
+    entryTags {
+      people = ${Neos.Caching.nodeTypeTag('Sfi.Sfi:Person', site)}
+      tags = ${Neos.Caching.nodeTypeTag('Sfi.Sfi:PageTag', site)}
+      # Ancestor slug changes also affect the generated links.
+      parents = ${Neos.Caching.nodeTag(q(site).find('[instanceof Sfi.Sfi:Person],[instanceof Sfi.Sfi:PageTag]').parents('[instanceof Neos.Neos:Document]').get())}
     }
   }
 }

@@ -5,6 +5,9 @@ use Neos\Flow\Package\Package as BasePackage;
 use Neos\Flow\Core\Bootstrap;
 use Neos\Flow\Persistence\PersistenceManagerInterface;
 use Neos\ContentRepository\Domain\Model\Workspace;
+use Neos\ContentRepository\Domain\Model\Node;
+use Sfi\Sfi\Service\LiveContentInvalidation;
+
 /**
  * Psmb.Newsletter
  */
@@ -18,6 +21,10 @@ class Package extends BasePackage
     public function boot(Bootstrap $bootstrap)
     {
         $dispatcher = $bootstrap->getSignalSlotDispatcher();
+        foreach (['nodeAdded', 'nodeUpdated', 'nodeRemoved'] as $signal) {
+            $dispatcher->connect(Node::class, $signal, LiveContentInvalidation::class, 'register', false);
+        }
+        $dispatcher->connect(Workspace::class, 'beforeNodePublishing', LiveContentInvalidation::class, 'register', false);
         // Best effort only. A missing marker must never prevent an editor
         // from publishing. The hourly refresh also runs without one.
         $dispatcher->connect(Workspace::class, 'afterNodePublishing', static function ($node, $targetWorkspace) {

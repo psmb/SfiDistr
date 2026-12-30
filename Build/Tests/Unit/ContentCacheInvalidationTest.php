@@ -59,6 +59,7 @@ final class ContentCacheInvalidationTest extends TestCase
             'Neos' => ['Caching' => new CachingHelper()],
             'node' => $node,
             'documentNode' => $node,
+            'site' => $node,
         ]);
         $cache = $this->createMock(ContentCache::class);
         $cache->expects(self::once())->method('flushByTags')

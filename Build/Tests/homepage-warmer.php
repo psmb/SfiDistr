@@ -55,3 +55,12 @@ try {
         throw $error;
     }
 }
+
+$visited = [];
+HomepageWarmer::run(static function ($path) use ($html, &$visited) {
+    $visited[] = $path;
+    return [200, $html, ''];
+}, homepageOnly: true);
+if ($visited !== ['/']) {
+    throw new RuntimeException('News publishing should only warm the homepage');
+}
