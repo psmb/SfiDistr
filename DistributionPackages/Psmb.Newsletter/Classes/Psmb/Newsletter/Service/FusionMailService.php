@@ -5,7 +5,9 @@ use Neos\Flow\Annotations as Flow;
 use Flowpack\JobQueue\Common\Annotations as Job;
 use Psmb\Newsletter\Domain\Model\Subscriber;
 use Psmb\Newsletter\View\FusionView;
+use Neos\Flow\Http\ServerRequestAttributes;
 use Neos\Flow\Mvc\ActionRequest;
+use Neos\Flow\Mvc\Routing\Dto\RouteParameters;
 use Neos\Flow\Mvc\Controller\ControllerContext;
 use Neos\Flow\Mvc\Routing\UriBuilder;
 use Neos\Neos\Service\LinkingService;
@@ -90,6 +92,11 @@ class FusionMailService {
         $httpRequest = new ServerRequest('GET', $baseUri, [], null, '1.1', [
             'SCRIPT_NAME' => rtrim($baseUri->getPath(), '/') . '/index.php'
         ]);
+        // Newsletter jobs run outside the HTTP middleware that supplies the site host for node links.
+        $httpRequest = $httpRequest->withAttribute(
+            ServerRequestAttributes::ROUTING_PARAMETERS,
+            RouteParameters::createEmpty()->withParameter('requestUriHost', $baseUri->getHost())
+        );
         $request = ActionRequest::fromHttpRequest($httpRequest);
         $request->setFormat('html');
         return $request;
