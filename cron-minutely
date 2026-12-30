@@ -8,3 +8,10 @@ cd /data/www || exit 1
 if [[ -f Data/Persistent/education.pending || -f Data/Persistent/education.running || ! -s Web/sveden/education.html ]]; then
     exec ./cron-hourly
 fi
+
+# Keep the lock in the child. BusyBox cron must be free to run the next
+# education check even while a long warm-up is still in progress.
+exec 9>>/tmp/sfi-warm-homepage.lock || exit 1
+flock -n 9 || exit 0
+revision=$(git rev-parse --verify HEAD) || exit 1
+/usr/local/bin/php flow sfi.sfi:homepage:warm "$revision" </dev/null &
