@@ -32,11 +32,23 @@ HomepageWarmer::run(static function ($path) use ($html, &$visited) {
         '/' => [200, $html, ''],
         '/sveden/common' => [301, '', 'https://sfi.ru/about/sveden/common.html'],
         '/external.html' => [302, '', 'https://example.org/other.html'],
+        '/about/sveden/common.html' => [200, '<a href="/about/sveden/outside.html">Other</a>
+            <ul id="SubSectionMenu">
+                <li><a href="/about/sveden/common.html#SubSectionMenu">Current</a></li>
+                <li><a href="/about/sveden/inter.html#SubSectionMenu">International</a></li>
+                <li><a href="/about/sveden/inter.html">Duplicate</a></li>
+                <li><a href="/sveden/education">Education</a></li>
+                <li><a href="/other.html">Outside section</a></li>
+                <li><a href="https://example.org/about/sveden/doc.html">External</a></li>
+            </ul>', ''],
+        '/sveden/education' => [301, '', '/sveden/education.html'],
+        '/sveden/education.html' => [302, '', '/second-hop.html'],
         default => [200, '<a href="/deeper.html">No recursion</a>', ''],
     };
 });
 if ($visited !== ['/', '/study.html', '/about.html', '/sveden/common', '/en',
-    '/story.html', '/external.html', '/about/sveden/common.html']) {
+    '/story.html', '/external.html', '/about/sveden/common.html',
+    '/about/sveden/inter.html', '/sveden/education', '/sveden/education.html']) {
     throw new RuntimeException('Unexpected requests: ' . json_encode($visited));
 }
 

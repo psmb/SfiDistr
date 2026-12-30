@@ -1,4 +1,6 @@
 prototype(Sfi.Sfi:TimeIntervalSum) < prototype(Sfi.Sfi:Reduce) {
+	# Embedded output limits the enclosing segment, including the public staff table.
+	@cache.maximumLifetime = ${Math.max(1, Date.add(Date.parse('00:00:00', 'H:i:s'), 'P1D').timestamp - Date.now().timestamp)}
 	path = 'to-be-set'
 	@context.path = ${this.path}
 	@context.initDate = ${Date.parse('00:00', 'H:i')}

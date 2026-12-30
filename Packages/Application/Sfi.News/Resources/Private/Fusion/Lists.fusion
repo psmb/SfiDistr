@@ -166,6 +166,7 @@ prototype(Sfi.News:ListByTag) < prototype(Flowpack.Listable:List) {
 			documentNode = ${documentNode}
 		}
 		entryDiscriminator = ${request.arguments.currentPage || 1}
+		maximumLifetime = ${request.arguments.currentPage ? 3600 : null}
 		context {
 			1 = 'node'
 			2 = 'documentNode'
@@ -224,6 +225,7 @@ prototype(Sfi.News:Archive) < prototype(Flowpack.Listable:List) {
 				node = ${node}
 			}
 			entryDiscriminator = ${request.arguments.currentPage || 1}
+			maximumLifetime = ${request.arguments.currentPage ? 3600 : null}
 			context {
 				1 = 'node'
 				2 = 'documentNode'

@@ -8,6 +8,7 @@ use Neos\ContentRepository\Domain\Model\Workspace;
 use Neos\ContentRepository\Domain\Repository\NodeDataRepository;
 use Neos\Flow\Annotations as Flow;
 use Neos\Fusion\Core\Cache\ContentCache;
+use Neos\Neos\Fusion\Cache\ContentCacheFlusher;
 
 /**
  * Supplement native node tags for additions to menus and changes in news membership.
@@ -21,6 +22,9 @@ class LiveContentInvalidation
 
     /** @Flow\Inject */
     protected NodeDataRepository $nodeDataRepository;
+
+    /** @Flow\Inject */
+    protected ContentCacheFlusher $flusher;
 
     private array $tags = [];
     private bool $warmHomepage = false;
@@ -37,6 +41,11 @@ class LiveContentInvalidation
             return;
         }
         try {
+            // Repository-level publishes can bypass the Neos UI's nodePublished
+            // signal. Capture the old ancestry before the live record disappears.
+            if ($target !== null && $node->isRemoved()) {
+                $this->flusher->registerNodeChange($node, $target);
+            }
             if ($node->getNodeType()->isOfType('Neos.Neos:Document')) {
                 $this->tags[self::childrenTag($node->getParentPath())] = true;
             }
