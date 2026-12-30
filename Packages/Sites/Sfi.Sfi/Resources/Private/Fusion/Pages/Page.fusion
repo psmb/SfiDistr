@@ -95,6 +95,8 @@ prototype(Sfi.Sfi:Page) < prototype(Neos.Neos:Page) {
 
 		breadcrumbMenu = Neos.Neos:BreadcrumbMenu {
 			maximumLevels = 1
+			# Neos adds the current document with a separate menu. Its children are never displayed.
+			items.@process.addCurrent.currentItem.maximumLevels = 1
 			attributes.class = 'BreadcrumbMenu hide-for-small-only'
 			@if.isNotMain = ${q(node).is('[instanceof Sfi.Sfi:PageMain]') ? false : true}
 			@if.isNotNews = ${q(node).is('[instanceof Sfi.News:AbstractNews]') ? false : true}

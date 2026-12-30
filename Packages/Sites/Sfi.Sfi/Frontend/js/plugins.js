@@ -208,8 +208,17 @@ var onReadyPlugins = function () {
 
     $(".js-sections").responsiveTabs();
 
+    // Infinite scrolling duplicates slides. Only the originals describe published content.
+    function removeClonedItemprops(slider) {
+        slider.$slideTrack
+            .find(".slick-cloned[itemprop], .slick-cloned [itemprop]")
+            .removeAttr("itemprop");
+    }
+
     // TODO: optimize carousel init code
     $(".js-carousel-1x").slick({
+        onInit: removeClonedItemprops,
+        onReInit: removeClonedItemprops,
         dots: true,
         slide: "*",
         infinite: true,
@@ -223,6 +232,8 @@ var onReadyPlugins = function () {
     });
 
     $(".js-carousel-2x").slick({
+        onInit: removeClonedItemprops,
+        onReInit: removeClonedItemprops,
         dots: true,
         slide: "*",
         infinite: true,
@@ -252,6 +263,8 @@ var onReadyPlugins = function () {
     });
 
     $(".js-carousel-3x").slick({
+        onInit: removeClonedItemprops,
+        onReInit: removeClonedItemprops,
         dots: true,
         slide: "*",
         infinite: true,
