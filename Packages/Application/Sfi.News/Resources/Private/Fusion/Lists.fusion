@@ -196,7 +196,7 @@ prototype(Sfi.News:Archive) < prototype(Flowpack.Listable:List) {
 			entryIdentifier {
 				node = ${node}
 			}
-			entryDiscriminator = ${request.arguments.currentPage}
+			entryDiscriminator = ${request.arguments.currentPage || 1}
 			context {
 				1 = 'node'
 				2 = 'documentNode'
