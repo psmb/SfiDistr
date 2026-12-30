@@ -7,6 +7,21 @@
 # Please refer to the Flow manual for possible configuration options.    #
 #                                                                        #
 
+# Match ordinary news before the generic newsletter and pagination routes
+# each ask Neos to walk every sibling under the news archive.
+-
+  name: 'Public news article'
+  uriPattern: 'sfi-today/news/{node}.html'
+  defaults:
+    '@package': 'Neos.Neos'
+    '@controller': 'Frontend\Node'
+    '@action': 'show'
+    '@format': 'html'
+  routeParts:
+    node:
+      handler: Sfi\News\Routing\NewsRoutePartHandler
+  appendExceedingArguments: true
+
 -
   name: 'Subscription'
   uriPattern: '<NewsletterSubroutes>'
