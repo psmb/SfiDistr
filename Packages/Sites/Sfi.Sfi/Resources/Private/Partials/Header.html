@@ -100,7 +100,7 @@
                         border-bottom: 1px solid #ccc;
                     "
                 >
-                    <div>{mainMenu -> f:format.raw()}</div>
+                    <div>{menus.main -> f:format.raw()}</div>
                     <div style="display: flex; align-items: center">
                         <f:render partial="Search" />
                         <f:render partial="EnglishLink" arguments="{_all}" />
@@ -161,7 +161,7 @@
                 <div class="columns large-4 medium-6 medium-offset-1 end">
                     <div class="row marginTop-double">
                         <div class="columns medium-6">
-                            {secondaryMenu -> f:format.raw()}
+                            {menus.secondary -> f:format.raw()}
                             <f:if condition="{lang} == 'ru'">
                                 <div
                                     class="LinkState ParagraphAlt lineHeight-tight paddingBottom-half"

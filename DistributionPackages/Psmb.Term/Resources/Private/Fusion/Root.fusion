@@ -3,5 +3,8 @@ prototype(Psmb.Term:ReplaceTerms) {
 	value = ${value}
 	node = ${node}
 	documentNode = ${documentNode}
-	terms = ${q(site).find('[instanceof Psmb.Term:TermMixin]').filter('[replaceVariants][replaceVariants != ""]').get()}
+	terms = Neos.Fusion:Memo {
+		discriminator = ${'Psmb.Term:terms:' + site.contextPath}
+		value = ${q(site).find('[instanceof Psmb.Term:TermMixin]').filter('[replaceVariants][replaceVariants != ""]').get()}
+	}
 }

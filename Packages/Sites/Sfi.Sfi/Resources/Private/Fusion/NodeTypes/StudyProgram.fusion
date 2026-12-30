@@ -391,9 +391,6 @@ prototype(Sfi.Sfi:StudyProgramsListing) < prototype(Sfi.Sfi:StudyProgramsListing
 prototype(Sfi.Sfi:StudyProgramsListingFormal) {
 	@context.editPrograms = ${documentNode.context.inBackend && documentNode.context.currentRenderingMode.edit}
 	templatePath = ${editPrograms ? 'resource://Sfi.Sfi/Private/Fusion/NodeTypes/FormalProgramListEditor.html' : 'resource://Sfi.Sfi/Private/Fusion/NodeTypes/StudyProgramsListingFormal.html'}
-	# Reuse one vocabulary for the hundreds of text nodes in this table.
-	@context.programTerms = ${documentNode.context.workspaceName == 'live' ? q(site).find('[instanceof Psmb.Term:TermMixin]').filter('[replaceVariants][replaceVariants != ""]').get() : []}
-	prototype(Psmb.Term:ReplaceTerms).terms = ${programTerms}
 	collection = Neos.Fusion:Loop {
 		items = ${q(node).property('references')}
 		itemName = 'node'

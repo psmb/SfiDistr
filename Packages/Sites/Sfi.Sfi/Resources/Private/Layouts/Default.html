@@ -1,7 +1,7 @@
 <a class="SkipToContent" href="#maincontent">Перейти к основному содержимому</a>
 <div class="js-MobileNav">
     <div class="MobileNav-Content">
-        <f:render partial="Header" arguments="{_all}" />
+        <f:variable name="menus" value="{main: mainMenu, secondary: secondaryMenu}" /><f:render partial="Header" arguments="{_all}" />
         <f:render section="content" />
         <f:render partial="Footer" arguments="{_all}" />
     </div>
@@ -30,6 +30,6 @@
                 </a>
             </p>
         </f:if>
-        {secondaryMenu -> f:format.raw()} {mainMenu -> f:format.raw()}
+        {menus.secondary -> f:format.raw()} {menus.main -> f:format.raw()}
     </div>
 </div>

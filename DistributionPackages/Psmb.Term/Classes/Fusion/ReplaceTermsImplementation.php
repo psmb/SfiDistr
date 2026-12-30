@@ -26,7 +26,6 @@ class ReplaceTermsImplementation extends AbstractFusionObject {
 	 * @throws Exception
 	 */
 	public function evaluate() {
-		$terms = $this->fusionValue('terms');
 		$text = $this->fusionValue('value');
 		$node = $this->fusionValue('node');
 		$absolute = $this->fusionValue('absolute') ? true : false;
@@ -40,6 +39,7 @@ class ReplaceTermsImplementation extends AbstractFusionObject {
 		if ($node->getContext()->getWorkspace()->getName() !== 'live') {
 			return $text;
 		}
+		$terms = $this->fusionValue('terms');
 		$linkingService = $this->linkingService;
 		$controllerContext = $this->runtime->getControllerContext();
 		foreach ($terms as $term) {
