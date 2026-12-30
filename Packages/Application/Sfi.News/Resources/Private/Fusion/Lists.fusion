@@ -47,14 +47,24 @@ prototype(Sfi.News:Latest) < prototype(Neos.Fusion:Component) {
 	}
 }
 
+prototype(Sfi.News:RecentNews) {
+	@class = 'Sfi\\News\\Fusion\\RecentNews'
+	root = ${q(site).children('sfi-today').get(0)}
+	fallback = ${q(site).children('sfi-today').find('[instanceof Sfi.News:AbstractNews]').get()}
+}
+
 prototype(Sfi.News:NewsRelated) < prototype(Flowpack.Listable:List) {
 	archiveLink = '~/sfi-today'
 	archiveLinkTitle = ${Translation.translate('newsLatest.archiveLinkTitle', null, [], null, 'Sfi.Sfi')}
 
 	prototype(Flowpack.Listable:Listable) {
-		limit = 4
+		@context.relatedLimit = 4
+		limit = ${relatedLimit}
 		paginationEnabled = ${false}
-		collection = ${q(site).children('sfi-today').find('[instanceof Sfi.News:AbstractNews]').get()}
+		# Keep one extra candidate in case the current story is among the newest.
+		collection = Sfi.News:RecentNews {
+			limit = ${relatedLimit + 1}
+		}
 		collection.@process.filterOutSelf {
 			expression = ${q(value).filter('[_identifier != "' + documentNode.identifier + '"]').get()}
 			@position = 'start'
