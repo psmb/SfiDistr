@@ -7,6 +7,7 @@ prototype(Flowpack.Listable:ContentCaseShort) < prototype(Sfi.Shared:ContentCase
 
 # Needed for legacy
 prototype(Sfi.News:List) < prototype(Flowpack.Listable:ListNode) {
+	@cache.entryTags.selected = ${Neos.Caching.nodeTag(q(node).property('nodes'))}
 	prototype(Flowpack.Listable:Listable) {
 		collection.@process.nodes = ${node.properties.nodes ? node.properties.nodes : value}
 		sortProperty = ''
@@ -23,9 +24,12 @@ prototype(Sfi.News:Latest) < prototype(Neos.Fusion:Component) {
 	list = Flowpack.Listable:Listable {
 		@process.tmpl = ${'<div class="NewsLatest">' + value + '</div>'}
 		listClass = 'NewsLatest-Grid large-block-grid-4 medium-block-grid-2 small-block-grid-1'
-		limit = 8
+		@context.latestLimit = 8
+		limit = ${latestLimit}
 		paginationEnabled = false
-		collection = ${q(site).children('sfi-today').find('[instanceof Sfi.News:AbstractNews]').get()}
+		collection = Sfi.News:RecentNews {
+			limit = ${latestLimit}
+		}
 	}
 
 	renderer = afx`
@@ -136,13 +140,21 @@ prototype(Sfi.News:CategorizedList) < prototype(Neos.Fusion:Tag) {
 	@process.contentElementWrapping = Neos.Neos:ContentElementWrapping
 }
 
+prototype(Sfi.News:TaggedNews) {
+	@class = 'Sfi\\News\\Fusion\\TaggedNews'
+	site = ${site}
+	tag = ${q(node).property('tag') || documentNode}
+	fallback = ${q(site).find('[instanceof Sfi.News:AbstractNews]').get()}
+}
+
 prototype(Sfi.News:ListByTag) < prototype(Flowpack.Listable:List) {
 	listTitle = ${Translation.translate('listByTag.archiveLinkTitle', null, [], null, 'Sfi.Sfi')}
 	listTitleClass = 'SectionDivider--Service'
 
-	@context.collection = ${q(site).find('[instanceof Sfi.News:AbstractNews]').get()}
-	@context.collection.@process.filterByReference = ${q(node).property('tag') ? q(value).filterByReference('tags', q(node).property('tag')).get() : q(value).filterByReference('tags', documentNode).get()}
-	prototype(Flowpack.Listable:Listable) {
+	# Fusion evaluates @context before checking the cache. Load news only on a list miss.
+	list {
+		@context.collection = Sfi.News:TaggedNews
+		@if.notEmpty = ${q(collection).count() > 0}
 		paginationEnabled = true
 		listClass = 'medium-block-grid-2 small-block-grid-1'
 		collection = ${collection}
@@ -151,8 +163,9 @@ prototype(Sfi.News:ListByTag) < prototype(Flowpack.Listable:List) {
 		mode = 'dynamic'
 		entryIdentifier {
 			node = ${node}
+			documentNode = ${documentNode}
 		}
-		entryDiscriminator = ${request.arguments.currentPage}
+		entryDiscriminator = ${request.arguments.currentPage || 1}
 		context {
 			1 = 'node'
 			2 = 'documentNode'
@@ -161,15 +174,18 @@ prototype(Sfi.News:ListByTag) < prototype(Flowpack.Listable:List) {
 		entryTags {
 			1 = ${Neos.Caching.nodeTypeTag('Sfi.News:AbstractNews', node)}
 			2 = ${Neos.Caching.nodeTag(node)}
+			3 = ${Neos.Caching.nodeTag(documentNode)}
+			4 = ${Neos.Caching.nodeTag(q(node).property('tag'))}
 		}
 	}
 
-	@if.notEmpty = ${q(collection).count() > 0}
 	@process.contentElementWrapping = Neos.Neos:ContentElementWrapping
 }
 
 
 prototype(Sfi.News:CategoryMenu) < prototype(Neos.Neos:Menu) {
+	# CategoryMenu.html builds absolute links with neos:link.node.
+	items.itemUriRenderer = ''
 	maximumLevels = 1
 	templatePath = 'resource://Sfi.News/Private/Templates/CategoryMenu.html'
 

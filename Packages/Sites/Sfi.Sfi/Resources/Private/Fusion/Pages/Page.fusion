@@ -1,4 +1,9 @@
-prototype(Sfi.Sfi:MainMenu) < prototype(Neos.Neos:Menu) {
+# These templates generate links with neos:link.node and never use item.uri.
+prototype(Sfi.Sfi:FluidMenu) < prototype(Neos.Neos:Menu) {
+	items.itemUriRenderer = ''
+}
+
+prototype(Sfi.Sfi:MainMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	items.@class = 'Sfi\\Sfi\\Fusion\\MainMenuItems'
 	items.expandedTitles = ${['Образовательные программы', 'Дополнительное образование']}
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/MainMenu.html'
@@ -7,19 +12,19 @@ prototype(Sfi.Sfi:MainMenu) < prototype(Neos.Neos:Menu) {
 	maximumLevels = 4
 }
 
-prototype(Sfi.Sfi:SecondaryMenu) < prototype(Neos.Neos:Menu) {
+prototype(Sfi.Sfi:SecondaryMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	maximumLevels = 1
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SecondaryMenu.html'
 	itemCollection = ${q(site).children('links').children().get()}
 }
 
-prototype(Sfi.Sfi:SectionMenu) < prototype(Neos.Neos:Menu) {
+prototype(Sfi.Sfi:SectionMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
 	entryLevel = 2
 	maximumLevels = 0
 }
 
-prototype(Sfi.Sfi:SiblingsMenu) < prototype(Neos.Neos:Menu) {
+prototype(Sfi.Sfi:SiblingsMenu) < prototype(Sfi.Sfi:FluidMenu) {
 	templatePath = 'resource://Sfi.Sfi/Private/Templates/TypoScriptObjects/SectionMenu.html'
 	itemCollection = ${q(documentNode).parent().children('[instanceof Neos.Neos:Document]').get()}
 }

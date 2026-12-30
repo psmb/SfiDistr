@@ -30,6 +30,7 @@ prototype(Sfi.Sfi:Person) {
 	}
 
 	@context.fallbackImage = Neos.Neos:ImageUri {
+		@if.hasImage = ${this.asset}
 		asset = ${node.properties.image}
 		maximumWidth = 400
 		maximumHeight = 600
